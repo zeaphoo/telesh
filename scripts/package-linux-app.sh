@@ -108,6 +108,8 @@ build_app() {
             echo "deb 包名应为 ${pkg}，实际：$(dpkg-deb -f "$out" Package)" >&2
             exit 1
         fi
+        # Tauri 的 bundler 不会把预发布写成 `~`，重写 control 后必须复查。
+        check_deb_version "$out" "$version" || exit 1
         # sidecar 必须真的在包里，否则 app 运行时会找不到后端。
         local listing
         listing="$(dpkg-deb -c "$out")"

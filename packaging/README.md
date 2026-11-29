@@ -47,6 +47,11 @@ sidecar 文件名特意用 `telesh-sidecar` / `telesh-server-sidecar`：Linux de
 
 RPM 的 `Version` 不允许 `-`（semver 预发布必须带），`scripts/package-linux.sh`
 会把它映射成 `~`（`0.1.0-rc.1` → `0.1.0~rc.1`），排序仍低于正式版。
+Debian 同理：`dpkg` 把第一个 `-` 之后当 revision，`0.1.0-rc.1` 会排到 `0.1.0`
+**之上**，所以预发布也必须写成 `0.1.0~rc.1`。服务包的 deb 由 cargo-deb 自动
+映射，桌面客户端包由 `scripts/package-linux-app.sh` 重写 control；两条路径都通过
+`scripts/lib.sh` 的 `check_deb_version` 复查（解析出的 upstream 必须等于清单版本
+把首个 `-` 换成 `~` 的结果，且预发布必须 `dpkg --compare-versions` 低于正式版）。
 GitHub Release 会把资产名里的 `~` 规范成 `.`；workflow 在上传前主动做同样
 规范化，保证重新发布时能按同名覆盖。
 

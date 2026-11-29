@@ -74,7 +74,7 @@ for file in "$DIST_DIR"/telesh-*.rpm; do
 done
 
 # 断言：二进制在包里、前端确实被嵌入（release 构建已由 build.rs 保证），
-# 单元文件落在预期路径。
+# 单元文件落在预期路径，版本号用 Debian 的 `~` 预发布写法。
 if command -v dpkg-deb >/dev/null 2>&1; then
     check_deb() {
         local deb="$1" bin="$2" unit="$3"
@@ -88,6 +88,9 @@ if command -v dpkg-deb >/dev/null 2>&1; then
             echo "deb 内缺少 systemd 单元 ${unit}: $deb" >&2
             exit 1
         }
+        # cargo-deb 会把 semver 预发布映射成 `~`（0.1.0-rc.1 -> 0.1.0~rc.1-1），
+        # 这里不信任它，直接校验 dpkg 解析出的 upstream_version。
+        check_deb_version "$deb" "$version" || exit 1
     }
     for deb in "$DIST_DIR"/telesh_*.deb; do
         [[ -f "$deb" ]] || continue

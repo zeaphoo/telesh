@@ -26,6 +26,49 @@ require_cmd() {
     done
 }
 
+# 断言 deb 里的版本号是 Debian 的预发布写法（`~` 而不是 `-`）。
+#
+# semver 的预发布一定带 `-`（0.1.0-rc.1），而 dpkg 把第一个 `-` 之后的部分当作
+# revision：解析成 upstream=0.1.0、revision=rc.1，于是排序变成
+# 0.1.0-rc.1 > 0.1.0 —— 预发布反而高于正式版，正式版发布后 apt 不认为这是升级。
+# Debian 的写法是 `~`（0.1.0~rc.1 < 0.1.0）。cargo-deb 会自动做这个映射，
+# Tauri 的 bundler 不会（由 package-linux-app.sh 手工重写 control）。这里兜底
+# 断言，避免上述任一方行为变化时静默产出排序错误的包。
+#
+#   $1 = deb 路径；$2 = check-release-version.sh 打印的裸版本（如 0.1.0-rc.1）
+check_deb_version() {
+    local deb="$1" semver="$2"
+    local version upstream want
+
+    version="$(dpkg-deb -f "$deb" Version)"
+    if [[ -z "$version" ]]; then
+        echo "无法从 deb 读取 Version：$deb" >&2
+        return 1
+    fi
+
+    # 与 dpkg 的解析保持一致：第一个 `-` 之前是 upstream_version。
+    upstream="${version%%-*}"
+    want="${semver/-/\~}"
+    if [[ "$upstream" != "$want" ]]; then
+        echo "deb 版本号与清单版本不一致：$deb" >&2
+        echo "  Version: ${version}（dpkg 解析出的 upstream: ${upstream}，期望: ${want}）" >&2
+        if [[ "$semver" == *-* ]]; then
+            echo "  semver 预发布必须把第一个 '-' 换成 '~'：否则 dpkg 把 -${semver#*-} 当成 revision，" >&2
+            echo "  排序结果 ${semver} > ${semver%%-*}（预发布高于正式版），升级链会断。" >&2
+        else
+            echo "  清单版本 ${semver} 是正式版，deb 里却带着预发布后缀（~ 之后的都是低版本）。" >&2
+        fi
+        return 1
+    fi
+
+    # 预发布必须严格低于同名的正式版，用 dpkg 自己的排序规则验一遍。
+    if [[ "$semver" == *-* ]] &&
+        ! dpkg --compare-versions "$version" lt "${semver%%-*}"; then
+        echo "deb 版本排序错误：${version} 不 < ${semver%%-*}（预发布应低于正式版）：$deb" >&2
+        return 1
+    fi
+}
+
 # 断言前端确实被 rust-embed 嵌进了二进制：从 dist/index.html 取出带 hash 的
 # JS 资源名，再在二进制里找这个字符串（rust-embed 默认不压缩，直接可搜）。
 verify_ui_embedded() {
