@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0-rc.2] - 2026-11-29
+
 ### Added
 
 - Agent CLI: `status`, `ports`, `logs` (with `--follow` / `--id`) and `account`
@@ -17,6 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Configuration edits preserve TOML comments, are validated before writing, and
   are written atomically; listen/TLS changes still require a restart.
 - Documented the CLI surface in `docs/cli.md`.
+
+### Fixed
+
+- Linux packaging: `deb` version numbers are now asserted to use Debian's `~`
+  pre-release syntax (`0.1.0~rc.2`), so a pre-release always sorts below the
+  final release for `apt` / `dpkg` instead of above it.
+- Agent: blocking work was moved out of async paths, so the dashboard and the
+  control connection no longer stall.
 
 ## [0.1.0-rc.1] - 2026-11-02
 
@@ -63,5 +73,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Windows: default data root and `~` expansion now fall back to `USERPROFILE`
   when `HOME` is not set.
 
-[Unreleased]: https://github.com/zeaphoo/telesh/compare/v0.1.0-rc.1...HEAD
+[Unreleased]: https://github.com/zeaphoo/telesh/compare/v0.1.0-rc.2...HEAD
+[0.1.0-rc.2]: https://github.com/zeaphoo/telesh/releases/tag/v0.1.0-rc.2
 [0.1.0-rc.1]: https://github.com/zeaphoo/telesh/releases/tag/v0.1.0-rc.1
