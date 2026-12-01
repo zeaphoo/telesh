@@ -227,7 +227,8 @@ cd telesh
 | [`docs/design-identity.md`](docs/design-identity.md) | 账号、密钥、会话、令牌、命名空间与 SQLite schema |
 | [`docs/cli.md`](docs/cli.md) | headless CLI 与服务端运维参考（脚本化 / 纯服务器场景） |
 | [`packaging/README.md`](packaging/README.md) | 安装包内容、Release 资产、构建脚本与桌面打包 |
-| [`CHANGELOG.md`](CHANGELOG.md) | 版本变更 |
+| [`CHANGELOG.md`](CHANGELOG.md) | 版本变更（English） |
+| [`CHANGELOG.zh-CN.md`](CHANGELOG.zh-CN.md) | 版本变更（简体中文） |
 
 ## 许可
 

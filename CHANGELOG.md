@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
+First `0.2.0` release; it rolls up everything shipped in the `0.1.0-rc.*`
+pre-releases.
+
+### Added
+
+- Agent observability CLI: `status`, `ports`, `logs` (with `--follow` / `--id`)
+  and `account`, all supporting `--json`.
+- Server operations CLI: `status`, `clients`, `tunnels`, `metrics` (including
+  Prometheus output), `open`, and `config path|show|get|set|unset|keys|validate`.
+  Configuration edits preserve TOML comments, are validated before writing, and
+  are written atomically; listen/TLS changes still require a restart.
+- `docs/cli.md` documents the headless CLI and the server operations commands.
+- Bilingual README (English / Simplified Chinese) with dashboard screenshots.
+
+### Changed
+
+- Desktop shells share the bundle ids `net.quadhub.telesh` and
+  `net.quadhub.telesh-server`; their data root moved to the per-app data
+  directory.
+
+### Fixed
+
+- Linux `deb` packages now assert Debian's `~` pre-release syntax
+  (`0.1.0~rc.2`), so a pre-release always sorts below the final release for
+  `apt` / `dpkg` instead of above it.
+- Agent: blocking work was moved out of async paths, so the dashboard and the
+  control connection no longer stall.
+
 ## [0.1.0-rc.2] - 2026-11-29
 
 ### Added
@@ -73,6 +103,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Windows: default data root and `~` expansion now fall back to `USERPROFILE`
   when `HOME` is not set.
 
-[Unreleased]: https://github.com/zeaphoo/telesh/compare/v0.1.0-rc.2...HEAD
+[Unreleased]: https://github.com/zeaphoo/telesh/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/zeaphoo/telesh/releases/tag/v0.2.0
 [0.1.0-rc.2]: https://github.com/zeaphoo/telesh/releases/tag/v0.1.0-rc.2
 [0.1.0-rc.1]: https://github.com/zeaphoo/telesh/releases/tag/v0.1.0-rc.1

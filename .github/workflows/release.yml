@@ -58,7 +58,9 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "release version: $version"
       - name: Check CHANGELOG has this version
-        run: ./scripts/release-notes.sh "${{ steps.version.outputs.version }}" > /dev/null
+        run: |
+          ./scripts/release-notes.sh "${{ steps.version.outputs.version }}" > /dev/null
+          ./scripts/release-notes.sh --zh "${{ steps.version.outputs.version }}" > /dev/null
 
   linux-service:
     name: linux service packages (deb/rpm)
@@ -311,7 +313,15 @@ jobs:
           done
           ls -lh release
       - name: Extract release notes from CHANGELOG
-        run: ./scripts/release-notes.sh "${{ needs.verify.outputs.version }}" > release-notes.md
+        run: |
+          set -euo pipefail
+          version="${{ needs.verify.outputs.version }}"
+          ./scripts/release-notes.sh "$version" > release-notes.md
+          # 正文以英文为主，中文条目附在后面。
+          {
+            printf '\n---\n\n## 中文说明\n\n'
+            ./scripts/release-notes.sh --zh "$version"
+          } >> release-notes.md
       # 上一轮失败/重跑可能留下同 tag 的 draft 或空 release，softprops 在
       # finalize 时会报 already_exists。发布前统一删掉，保证重跑幂等。
       - name: Remove existing release for this tag

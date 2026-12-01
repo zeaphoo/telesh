@@ -61,14 +61,17 @@ GitHub Release 会把资产名里的 `~` 规范成 `.`；workflow 在上传前�
 # 1) 版本一致性（根 Cargo.toml / 两个 app 的 Cargo.toml + tauri.conf.json /
 #    两个前端 package.json 必须一致）
 ./scripts/check-release-version.sh
-# 2) 在 CHANGELOG.md 写 `## [<version>] - <date>`，并预览 Release 正文
-./scripts/release-notes.sh 0.1.0
+# 2) 在 CHANGELOG.md（英文）与 CHANGELOG.zh-CN.md（中文）写
+#    `## [<version>] - <date>`，并预览 Release 正文
+./scripts/release-notes.sh 0.2.0          # 英文
+./scripts/release-notes.sh --zh 0.2.0     # 中文
 # 3) 打 tag 并推送（tag 必须等于 v<version>）
-git tag v0.1.0 && git push origin v0.1.0
+git tag v0.2.0 && git push origin v0.2.0
 ```
 
-Release 正文来自 `CHANGELOG.md` 对应版本段（`scripts/release-notes.sh` 抽取）；
-`verify` 阶段会先检查该版本条目存在，缺条目直接失败。发布前会删除同 tag 的
+Release 正文来自 `CHANGELOG.md` 对应版本段（`scripts/release-notes.sh` 抽取），
+中文条目来自 `CHANGELOG.zh-CN.md`，附在英文正文之后的「中文说明」小节；
+`verify` 阶段会先检查两个文件里该版本条目都存在，缺任一条直接失败。发布前会删除同 tag 的
 旧 release（含失败重跑留下的 draft），因此重跑 Release 工作流是幂等的。只想演练而不发 Release：
 手动触发 `Release` 工作流，`publish=false`（可选 `with_mac=false`）。
 

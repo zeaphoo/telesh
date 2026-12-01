@@ -246,7 +246,8 @@ Both apps keep their data in the platform app data directory:
 | [`docs/design-identity.md`](docs/design-identity.md) | Accounts, keys, sessions, tokens, namespaces, and SQLite schema |
 | [`docs/cli.md`](docs/cli.md) | Headless CLI and server operations reference, for scripted or server-only setups |
 | [`packaging/README.md`](packaging/README.md) | Package contents, release assets, build scripts, and desktop bundling |
-| [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release notes (English) |
+| [`CHANGELOG.zh-CN.md`](CHANGELOG.zh-CN.md) | Release notes (简体中文) |
 
 ## License
 
